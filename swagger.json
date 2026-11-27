@@ -1,0 +1,164 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Fredagsbarens event-API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/events": {
+      "get": {
+        "summary": "Hent alle events",
+        "responses": {
+          "200": {
+            "description": "En liste over alle events"
+          }
+        }
+      },
+      "post": {
+        "summary": "Opret et nyt event",
+        "responses": {
+          "201": {
+            "description": "Event oprettet"
+          },
+          "400": {
+            "description": "Manglende input i felt, eller kapacitet skal være et positivt heltal"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["title", "date", "capacity"],
+                "properties": {
+                  "title": { "type": "string" },
+                  "date": { "type": "string", "format": "date" },
+                  "capacity": { "type": "integer", "minimum": 1 }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/{id}": {
+      "get": {
+        "summary": "Hent et specifikt event",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detaljer om det specifikke event"
+          },
+          "404": {
+            "description": "Eventet findes ikke"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Slet et eksisterende event",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Event slettet"
+          },
+          "404": {
+            "description": "Eventet findes ikke"
+          }
+        }
+      }
+    },
+    "/events/{id}/signups": {
+      "post": {
+        "summary": "Tilmeld en bruger til et event",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Bruger tilmeldt event"
+          },
+          "400": {
+            "description": "Tilmelding uden navn"
+          },
+          "404": {
+            "description": "Eventet findes ikke"
+          },
+          "409": {
+            "description": "Eventet er fuldt, eller personen er allerede tilmeldt"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events/{id}/signups/{name}": {
+      "delete": {
+        "summary": "Afmeld en bruger fra et event",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Bruger afmeldt event"
+          },
+          "404": {
+            "description": "Eventet findes ikke, eller tilmelding findes ikke"
+          }
+        }
+      }
+    }
+  }
+}
